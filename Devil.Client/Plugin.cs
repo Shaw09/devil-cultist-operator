@@ -19,6 +19,7 @@ namespace Devil.Client
     [BepInDependency("xyz.drakia.bigbrain", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("me.sol.sain", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("com.mpstark.dynamicmaps", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency("com.dark.mapsexpanded", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
         internal const int DevilWildSpawnTypeId = 960234;
@@ -27,7 +28,7 @@ namespace Devil.Client
 
         public const string PluginGuid = "spt.shaw.devil.client";
         public const string PluginName = "Devil Cultist Operator";
-        public const string PluginVersion = "2.0.1";
+        public const string PluginVersion = "2.1.0";
 
         public static ManualLogSource Log { get; private set; }
 
@@ -38,6 +39,7 @@ namespace Devil.Client
 
         private Harmony _harmony;
         private GameWorld _lastWorld;
+        private const float SettingsRefreshInterval = 60f;
 
         private void Awake()
         {
@@ -49,6 +51,7 @@ namespace Devil.Client
 
             BossNotifierIntegration.Register(Logger);
             DynamicMapsColorIntegration.Initialize(_harmony, Logger);
+            MapsExpandedColorIntegration.Initialize(_harmony, Logger);
 
             _ = ReloadServerSettingsAsync();
 
@@ -93,7 +96,7 @@ namespace Devil.Client
             finally
             {
                 _settingsLoading = false;
-                _nextSettingsRefresh = Time.unscaledTime + 15f;
+                _nextSettingsRefresh = Time.unscaledTime + SettingsRefreshInterval;
             }
         }
 
